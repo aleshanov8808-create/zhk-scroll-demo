@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Квартал «Терракота» — демо-сайт ЖК · Dragon Dev</title>
+<meta name="description" content="Демо-сайт жилого комплекса: квартира собирается при прокрутке, планировки, ход строительства, калькулятор ипотеки. Сделано Dragon Dev.">
+<meta name="theme-color" content="#0d0e11">
+<link rel="icon" href="data:,">
+<link rel="preload" href="assets/frames.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg" id="bg" aria-hidden="true">
+  <div class="bg-photo" id="bgPhoto"></div>
+  <div class="bg-cold"></div>
+  <div class="bg-warm"></div>
+  <div class="bg-glow g1"></div>
+  <div class="bg-glow g2"></div>
+  <div class="bg-grid"></div>
+  <canvas class="bg-dust" id="dust"></canvas>
+  <div class="bg-vignette"></div>
+</div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Наверх"><span class="brand-mark" aria-hidden="true"></span>Терракота<span class="brand-sub">демо</span></a>
+  <nav class="nav-links" aria-label="Разделы">
+    <a href="#about">О проекте</a>
+    <a href="#plans">Планировки</a>
+    <a href="#area">Район</a>
+    <a href="#progress">Ход строительства</a>
+    <a href="#mortgage">Ипотека</a>
+  </nav>
+  <a class="nav-cta" href="#visit">Записаться</a>
+</header>
+
+<main id="top">
+  <section class="story" id="story" aria-label="Квартира собирается по этапам">
+    <div class="stage">
+      <svg class="dims" id="dims" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g class="dim"><path pathLength="1" d="M560 100H930M560 92v16M930 92v16"/></g>
+        <g class="dim"><path pathLength="1" d="M960 120V470M952 120h16M952 470h16"/></g>
+        <g class="dim"><path pathLength="1" d="M520 540H880M520 532v16M880 532v16"/></g>
+        <g class="dim thin"><path d="M470 150 600 90M470 150v120M600 90l120 60"/></g>
+      </svg>
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div class="shade" aria-hidden="true"></div>
+
+      <div class="chapters">
+        <article class="chapter hero" data-from="-1" data-to="0.07">
+          <p class="kicker">Квартал «Терракота» · демо</p>
+          <h1>Покажите квартиру раньше,<br>чем её построят</h1>
+          <p class="lead">Прокрутите вниз — квартира соберётся на глазах: от планировки до обжитого дома.</p>
+          <div class="scroll-hint" aria-hidden="true"><span></span>Листайте</div>
+        </article>
+        <article class="chapter" data-from="0.07" data-to="0.26">
+          <p class="kicker"><b>01</b> Планировка</p>
+          <h2>Понятная планировка с&nbsp;первого взгляда</h2>
+          <p class="lead">Две комнаты, кухня-гостиная и балкон. Покупатель сразу видит, где спальня, где ванная и сколько места в гостиной.</p>
+        </article>
+        <article class="chapter" data-from="0.26" data-to="0.5">
+          <p class="kicker"><b>02</b> Отделка</p>
+          <h2>Пол, стены и свет ещё до&nbsp;ключей</h2>
+          <p class="lead">Тёплый дуб, спокойные оттенки стен и мягкая подсветка. Отделка выглядит так, как её увидит будущий жилец.</p>
+        </article>
+        <article class="chapter" data-from="0.5" data-to="0.74">
+          <p class="kicker"><b>03</b> Мебель</p>
+          <h2>Мебель показывает настоящий масштаб</h2>
+          <p class="lead">Диван, кухонный остров, кровать, шкаф. Сразу понятно, что всё помещается и остаётся место для жизни.</p>
+        </article>
+        <article class="chapter" data-from="0.74" data-to="1.01">
+          <p class="kicker"><b>04</b> Ваш дом</p>
+          <h2>Здесь хочется жить</h2>
+          <p class="lead">Растения, книги, тёплый свет вечером. Покупатель представляет себя дома, и дальше остаётся только прийти на просмотр.</p>
+        </article>
+      </div>
+
+      <ol class="rail" id="rail" aria-label="Этапы">
+        <li data-key="0"><i></i><span>Планировка</span></li>
+        <li data-key="1"><i></i><span>Отделка</span></li>
+        <li data-key="2"><i></i><span>Мебель</span></li>
+        <li data-key="3"><i></i><span>Ваш дом</span></li>
+        <li class="rail-line" aria-hidden="true"><em id="railFill"></em></li>
+      </ol>
+
+      <div class="toast" id="toast" role="status" aria-live="polite">
+        <div class="toast-icon" aria-hidden="true"></div>
+        <div class="toast-body">
+          <p class="toast-top"><b>Новая заявка на просмотр</b><time>сейчас</time></p>
+          <p class="toast-text">Анна · 2-комн., 58 м² · суббота, 12:00</p>
+        </div>
+      </div>
+
+      <div class="loader" id="loader" aria-hidden="true"><span></span></div>
+    </div>
+  </section>
+
+  <section class="sec about" id="about">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">О проекте</p>
+        <h2>Квартал у парка для тех, кто ценит тишину и свет</h2>
+      </div>
+      <div class="about-grid">
+        <p class="about-text reveal">«Терракота» — вымышленный жилой квартал для демонстрации сайта. Три дома разной высоты вокруг закрытого двора, фасады из тёплого кирпича, панорамные окна и продуманные планировки от студий до трёхкомнатных квартир.</p>
+        <ul class="stats">
+          <li class="reveal" style="--d:0s"><b data-count="3">3</b><span>дома в квартале</span></li>
+          <li class="reveal" style="--d:.07s"><b data-count="248">248</b><span>квартир</span></li>
+          <li class="reveal" style="--d:.14s"><b><span data-count="14">14</span> эт.</b><span>максимальная высота</span></li>
+          <li class="reveal" style="--d:.21s"><b><span data-count="1.4" data-dec="1">1,4</span> га</b><span>двор и благоустройство</span></li>
+        </ul>
+      </div>
+      <p class="note reveal">Все цифры на странице приведены для примера.</p>
+    </div>
+  </section>
+
+  <section class="sec plans" id="plans">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">Планировки</p>
+        <h2>Выберите свою квартиру</h2>
+        <p class="lead">Цены условные и показаны для примера.</p>
+      </div>
+      <div class="plan-grid">
+        <article class="plan-card reveal" style="--d:0s">
+          <div class="plan-pic"><svg class="plan-svg" viewBox="0 0 200 140" aria-hidden="true"><rect x="6" y="6" width="188" height="128" rx="2" class="pw"/><path class="pi" d="M120 6v62M120 96v38M6 92h70M150 68h44"/><path class="pd" d="M120 68a28 28 0 0 1 28 28"/></svg></div>
+          <div class="plan-head"><h3>Студия</h3><span class="plan-area">28 м²</span></div>
+          <p class="plan-desc">Кухня-гостиная, ниша для сна, гардероб у входа.</p>
+          <div class="plan-foot"><p class="plan-price">от <b>4,9 млн ₽</b></p><a class="plan-link" href="#visit" data-type="Студия 28 м²">Записаться</a></div>
+        </article>
+        <article class="plan-card reveal" style="--d:0.07s">
+          <div class="plan-pic"><svg class="plan-svg" viewBox="0 0 200 140" aria-hidden="true"><rect x="6" y="6" width="188" height="128" rx="2" class="pw"/><path class="pi" d="M96 6v128M96 70h98M6 96h56M150 70v64"/><path class="pd" d="M96 40a22 22 0 0 1 22 22"/></svg></div>
+          <div class="plan-head"><h3>1-комн.</h3><span class="plan-area">41 м²</span></div>
+          <p class="plan-desc">Отдельная спальня, кухня 12 м², лоджия.</p>
+          <div class="plan-foot"><p class="plan-price">от <b>6,8 млн ₽</b></p><a class="plan-link" href="#visit" data-type="1-комн. 41 м²">Записаться</a></div>
+        </article>
+        <article class="plan-card reveal" style="--d:0.14s">
+          <div class="plan-pic"><svg class="plan-svg" viewBox="0 0 200 140" aria-hidden="true"><rect x="6" y="6" width="188" height="128" rx="2" class="pw"/><path class="pi" d="M78 6v80M78 110v24M140 6v128M6 86h72M140 78h54M100 110h40"/><path class="pd" d="M78 86a24 24 0 0 1 24 24"/></svg></div>
+          <div class="plan-head"><h3>2-комн.</h3><span class="plan-area">58 м²</span></div>
+          <p class="plan-desc">Кухня-гостиная, спальня, балкон, два санузла.</p>
+          <div class="plan-foot"><p class="plan-price">от <b>9,4 млн ₽</b></p><a class="plan-link" href="#visit" data-type="2-комн. 58 м²">Записаться</a></div>
+        </article>
+        <article class="plan-card reveal" style="--d:0.21000000000000002s">
+          <div class="plan-pic"><svg class="plan-svg" viewBox="0 0 200 140" aria-hidden="true"><rect x="6" y="6" width="188" height="128" rx="2" class="pw"/><path class="pi" d="M66 6v128M132 6v70M132 100v34M66 70h66M132 76h62M6 100h60M166 76v58"/><path class="pd" d="M132 76a24 24 0 0 1 24 24"/></svg></div>
+          <div class="plan-head"><h3>3-комн.</h3><span class="plan-area">82 м²</span></div>
+          <p class="plan-desc">Мастер-спальня с гардеробной, детская, кабинет.</p>
+          <div class="plan-foot"><p class="plan-price">от <b>12,7 млн ₽</b></p><a class="plan-link" href="#visit" data-type="3-комн. 82 м²">Записаться</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec area" id="area">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">Район</p>
+        <h2>Всё нужное в шаговой доступности</h2>
+      </div>
+      <ul class="perks">
+        <li class="perk reveal" style="--d:0s"><span class="perk-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4c-5 5-7 9-7 13a7 7 0 0 0 14 0c0-4-2-8-7-13zM16 30V17"/></svg></span><h3>Парк в 7 минутах пешком</h3><p>Аллеи, пруд и велодорожки — гулять с детьми и собакой.</p></li>
+        <li class="perk reveal" style="--d:0.07s"><span class="perk-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 13 16 6l12 7-12 7zM9 16v6c4 3 10 3 14 0v-6"/></svg></span><h3>Школа и детский сад рядом</h3><p>Свой детский сад на первом этаже и школа через дорогу.</p></li>
+        <li class="perk reveal" style="--d:0.14s"><span class="perk-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 6h16a2 2 0 0 1 2 2v14H6V8a2 2 0 0 1 2-2zM6 15h20M10 26v-4M22 26v-4"/></svg></span><h3>Удобный транспорт</h3><p>Остановка у въезда, до центра — около 20 минут.</p></li>
+        <li class="perk reveal" style="--d:0s"><span class="perk-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 10h20l-2 16H8zM12 10a4 4 0 0 1 8 0"/></svg></span><h3>Магазины и сервисы</h3><p>Продукты, аптека, кофейни и пункты выдачи в стилобате.</p></li>
+        <li class="perk reveal" style="--d:0.07s"><span class="perk-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 26h22M9 26V14l7-6 7 6v12M14 26v-6h4v6"/></svg></span><h3>Двор без машин</h3><p>Парковка под землёй, во дворе — площадки и зелень.</p></li>
+        <li class="perk reveal" style="--d:0.14s"><span class="perk-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM4 16h24M16 4c4 4 4 20 0 24M16 4c-4 4-4 20 0 24"/></svg></span><h3>Спорт и отдых</h3><p>Воркаут-зона, корт и дорожка для бега вокруг квартала.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec progress" id="progress">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="kicker">Ход строительства</p>
+        <h2>Строим по графику и показываем каждый этап</h2>
+        <p class="lead">Пример таймлайна: сроки вымышленные.</p>
+      </div>
+      <div class="build-bar reveal" style="--v:.62"><span></span><b>Готовность дома 1 — 62%</b></div>
+      <ol class="timeline">
+        <li class="done reveal"><time>II кв. 2026</time><h3>Котлован и фундамент</h3><p>Работы завершены.</p></li>
+        <li class="done reveal" style="--d:.07s"><time>IV кв. 2026</time><h3>Монолитный каркас</h3><p>Каркас дома 1 возведён до 14 этажа.</p></li>
+        <li class="now reveal" style="--d:.14s"><time>II кв. 2027</time><h3>Фасад и окна</h3><p>Идёт облицовка кирпичом и остекление.</p></li>
+        <li class="reveal" style="--d:.21s"><time>IV кв. 2027</time><h3>Инженерия и отделка</h3><p>Сети, лифты, отделка мест общего пользования.</p></li>
+        <li class="reveal" style="--d:.28s"><time>II кв. 2028</time><h3>Двор и сдача</h3><p>Благоустройство и передача ключей.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec mortgage" id="mortgage">
+    <div class="wrap mort-grid">
+      <div class="reveal">
+        <p class="kicker">Ипотека и рассрочка</p>
+        <h2>Посчитайте ежемесячный платёж</h2>
+        <p class="lead">Простой расчёт для ориентира. Точные условия зависят от банка и программы.</p>
+        <div class="offers">
+          <div class="offer"><b>Ипотека</b><span>ставка в калькуляторе — пример</span></div>
+          <div class="offer"><b>Рассрочка</b><span>до конца строительства, взнос от 30% (пример)</span></div>
+        </div>
+      </div>
+      <form class="calc reveal" id="calc" onsubmit="return false" aria-label="Калькулятор платежа">
+        <label>Стоимость квартиры <output id="oPrice"></output>
+          <input type="range" id="price" min="3000000" max="20000000" step="100000" value="9400000"></label>
+        <label>Первоначальный взнос <output id="oDown"></output>
+          <input type="range" id="down" min="10" max="90" step="1" value="20"></label>
+        <label>Срок <output id="oYears"></output>
+          <input type="range" id="years" min="5" max="30" step="1" value="20"></label>
+        <label>Ставка <output id="oRate"></output>
+          <input type="range" id="rate" min="1" max="25" step="0.1" value="6"></label>
+        <div class="calc-out">
+          <p>Ежемесячный платёж<b id="oPay">—</b></p>
+          <dl><div><dt>Сумма кредита</dt><dd id="oLoan">—</dd></div><div><dt>Переплата</dt><dd id="oOver">—</dd></div></dl>
+        </div>
+        <p class="note">Расчёт примерный и не является предложением банка.</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="sec visit" id="visit">
+    <div class="wrap visit-grid">
+      <div class="reveal">
+        <p class="kicker">Следующий шаг</p>
+        <h2>Запишитесь на просмотр</h2>
+        <p class="lead">Покажем планировку, отделку и вид из окна. Менеджер перезвонит и подтвердит время.</p>
+      </div>
+      <form class="visit-form reveal" id="visitForm" novalidate>
+        <label>Имя<input name="name" autocomplete="off" placeholder="Как к вам обращаться"></label>
+        <label>Телефон<input name="phone" type="tel" autocomplete="off" placeholder="+7 ___ ___-__-__"></label>
+        <label>Квартира
+          <select name="type" id="typeSel">
+            <option>Студия 28 м²</option><option>1-комн. 41 м²</option><option selected>2-комн. 58 м²</option><option>3-комн. 82 м²</option>
+          </select></label>
+        <label>Удобный день
+          <select name="day"><option>Будний день</option><option>Суббота</option><option>Воскресенье</option></select></label>
+        <button class="btn" type="submit">Записаться на просмотр</button>
+        <p class="form-note" id="formNote" role="status" hidden>Это демо: заявка никуда не отправляется, данные не сохраняются.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p class="foot-brand">Демо · Dragon Dev · сайты для застройщиков</p>
+    <p>Жилой квартал, цены, сроки и имена вымышлены. Изображения созданы нейросетью.</p>
+  </div>
+</footer>
+
+<div class="badge" id="badge" aria-label="Демо Dragon Dev">Демо · Dragon Dev</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
